@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "last_checked": "2026-12-06T03:46:19.966Z",
   "envs": {
     "dev": {
       "build": "12/5a",
@@ -26,6 +27,5 @@
       "error": null,
       "source_url": "https://ccg-lookdev-janov-8646934a.surge.sh/ccg-lookdev/stage/"
     }
-  },
-  "updated_at": "2026-12-06T03:39:40.782Z"
+  }
 }

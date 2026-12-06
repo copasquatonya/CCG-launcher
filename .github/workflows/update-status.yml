@@ -1,8 +1,14 @@
 name: update-status
 
 # Reads each environment's build label with plain GETs and commits
-# data/status.json only when something changed. data/verification.json is
-# never touched here (written only by Dr. Forebotnik or Mike).
+# public/data/status.json on every successful run, including a fresh
+# last_checked heartbeat. data/verification.json is never touched here
+# (written only by Dr. Forebotnik or Mike).
+#
+# Commit messages are prefixed with [CI Skip] so Cloudflare Pages does
+# not deploy: official prefixes are [CI Skip], [CI-Skip], [Skip CI],
+# [Skip-CI], [CF-Pages-Skip] (case-insensitive), as a prefix.
+# https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#skipping-a-build-via-a-commit-message
 on:
   schedule:
     - cron: '*/15 * * * *'   # GitHub may delay or skip runs under load
@@ -26,15 +32,15 @@ jobs:
           node-version: 22
       - name: Read build labels
         run: node scripts/update-status.mjs
-      - name: Commit if changed
+      - name: Commit heartbeat
         run: |
-          if git diff --quiet -- data/status.json; then
-            echo "No change, nothing to commit."
+          if git diff --quiet -- public/data/status.json; then
+            echo "status.json unchanged (unexpected); nothing to commit."
           else
             git config user.name  "ccg-launcher-bot"
             git config user.email "ccg-launcher-bot@users.noreply.github.com"
-            git add data/status.json
-            git commit -m "status: update build labels"
+            git add public/data/status.json
+            git commit -m "[CI Skip] status: heartbeat"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

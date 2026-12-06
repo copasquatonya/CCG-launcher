@@ -9,14 +9,16 @@
 //    stage.js) and when this script first saw that fingerprint.
 //
 // Never invents values: anything unreadable becomes null + an `error` string.
-// The file is only rewritten when something changed (no timestamps that tick).
+// Always writes `last_checked` (ISO UTC) so the page can show a heartbeat
+// and flag STALE when the check is older than ~45 minutes. A silent "no
+// change, don't touch the file" would make a stalled cron look fresh.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = resolve(ROOT, 'data/status.json');
+const OUT = resolve(ROOT, 'public/data/status.json');
 const UA = 'ccg-launcher-status-reader/1 (read-only GET)';
 const TIMEOUT_MS = 60_000;
 
@@ -140,16 +142,10 @@ async function main() {
     };
   }
 
-  const next = { schema: 1, envs };
-  // Only touch the file (and its updated_at) when something actually changed.
-  const strip = (o) => JSON.stringify({ ...o, updated_at: undefined });
-  if (prev.envs && strip(prev) === strip(next)) {
-    console.log('no change');
-  } else {
-    await mkdir(dirname(OUT), { recursive: true });
-    await writeFile(OUT, JSON.stringify({ ...next, updated_at: now }, null, 2) + '\n');
-    console.log('wrote data/status.json');
-  }
+  const next = { schema: 1, last_checked: now, envs };
+  await mkdir(dirname(OUT), { recursive: true });
+  await writeFile(OUT, JSON.stringify(next, null, 2) + '\n');
+  console.log('wrote public/data/status.json last_checked=' + now);
   for (const [k, v] of Object.entries(envs)) {
     console.log(k.padEnd(10), v.error ? 'ERROR ' + v.error : `build=${v.build ?? 'unknown'} label_time=${v.label_time ?? 'unknown'} fp=${v.fingerprint ?? '-'} first_seen=${v.first_seen}`);
   }

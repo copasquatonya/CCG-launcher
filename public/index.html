@@ -25,7 +25,7 @@
     <h1 class="sr">Studio launcher</h1>
   </header>
 
-  <p id="feed-note" class="feed-note" hidden></p>
+  <p id="feed-note" class="feed-note" hidden role="status"></p>
 
   <ul class="cards">
     <li>
@@ -34,7 +34,7 @@
         <img class="art" src="assets/card-dev.png" width="300" height="300" alt="">
         <div class="body">
           <div class="head"><h2>DEV</h2><span class="pill s-untested" data-f="status">UNTESTED</span></div>
-          <dl>
+          <dl class="meta">
             <div><dt>Build</dt><dd data-f="build">unknown</dd></div>
             <div><dt>Label time</dt><dd data-f="label_time">unknown</dd></div>
             <div><dt>First seen</dt><dd data-f="first_seen">unknown</dd></div>
@@ -49,7 +49,7 @@
         <img class="art" src="assets/card-qa.png" width="300" height="300" alt="">
         <div class="body">
           <div class="head"><h2>QA</h2><span class="pill s-untested" data-f="status">UNTESTED</span></div>
-          <dl>
+          <dl class="meta">
             <div><dt>Build</dt><dd data-f="build">unknown</dd></div>
             <div><dt>Label time</dt><dd data-f="label_time">unknown</dd></div>
             <div><dt>First seen</dt><dd data-f="first_seen">unknown</dd></div>
@@ -64,11 +64,12 @@
         <img class="art" src="assets/card-asset-lab.png" width="300" height="300" alt="">
         <div class="body">
           <div class="head"><h2>ASSET LAB</h2><span class="pill s-untested" data-f="status">UNTESTED</span></div>
-          <dl>
-            <div><dt>Build</dt><dd data-f="build">unknown</dd></div>
-            <div><dt>Label time</dt><dd data-f="label_time">unknown</dd></div>
+          <dl class="meta">
+            <div><dt>Build</dt><dd data-f="build">—</dd></div>
+            <div><dt>Label time</dt><dd data-f="label_time">—</dd></div>
             <div><dt>First seen</dt><dd data-f="first_seen">unknown</dd></div>
           </dl>
+          <p class="lab-note" data-f="lab_note" hidden>Not labeled</p>
         </div>
         <span class="chev" aria-hidden="true">›</span>
       </a>
@@ -84,8 +85,12 @@
     </li>
   </ul>
 
-  <footer class="foot">Build labels are read from each environment's own code. “First seen” is when this launcher first saw that build, not a deploy time.</footer>
+  <footer class="foot">
+    <p id="checked" class="checked">Last checked: unknown</p>
+    <p>Build labels are read from each environment's own code. “First seen” is when this launcher first saw that build, not a deploy time.</p>
+  </footer>
 </main>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
