@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<title>CCG Studio</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#f{position:fixed;left:0;right:0;bottom:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;display:block;background:#000}
+#home{position:fixed;z-index:10;left:0;top:50%;width:34px;height:52px;margin-top:-26px;border:0;border-radius:0 14px 14px 0;
+ background:rgba(0,0,0,.42);color:#fff;font:600 20px/52px -apple-system,system-ui,sans-serif;text-align:center;padding:0;
+ -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;transition:width .15s,background .15s}
+#home.arm{width:128px;background:rgba(20,112,225,.92);font-size:14px}
+#err{position:fixed;inset:40% 16px auto;color:#fff;font:15px -apple-system,system-ui,sans-serif;text-align:center;display:none}
+#err a{color:#8cf}
+</style></head><body>
+<iframe id="f" title="CCG environment" allow="autoplay; fullscreen; accelerometer; gyroscope; xr-spatial-tracking; clipboard-write" referrerpolicy="no-referrer"></iframe>
+<button id="home" aria-label="Back to launcher">‹</button>
+<p id="err"></p>
+<script src="config.js"></script>
+<script src="play.js"></script>
+</body></html>

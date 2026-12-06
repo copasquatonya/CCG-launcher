@@ -16,6 +16,10 @@
   Cache-Control: no-store
 /assets/*
   Cache-Control: public, max-age=3600
+/play
+  Cache-Control: no-cache
+/play.js
+  Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

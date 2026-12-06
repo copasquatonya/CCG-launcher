@@ -11,7 +11,9 @@ name: update-status
 # https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#skipping-a-build-via-a-commit-message
 on:
   schedule:
-    - cron: '*/15 * * * *'   # GitHub may delay or skip runs under load
+    # Off-peak minutes: */15 lands on :00/:15/:30/:45, which GitHub
+    # documents as high-load slots that delay or drop scheduled runs.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch: {}
 
 permissions:
