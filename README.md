@@ -128,10 +128,14 @@ Not yet tested on a real iPhone: how iOS opens a new tab out of a standalone web
 ```
 public/         site root (Cloudflare output directory)
   index.html style.css app.js config.js manifest.json _headers
+  play.html play.js        fullscreen shell (env keys, or Sandbox experiment ids)
+  sandbox.html sandbox.js  Sandbox experiment library
+  guard.js                 shared validation (ids, https, protected origins, play target)
   assets/     background.jpg, logo.png, card-{dev,qa,asset-lab,sandbox}.png,
               apple-touch-icon.png (180), icon-192.png, icon-512.png, favicon-32.png
-  data/       status.json (bot heartbeat), verification.json (humans)
-scripts/      update-status.mjs, test-parser.mjs, icon-preview.html
+  assets/experiments/  optional experiment thumbnails
+  data/       status.json (bot heartbeat), verification.json (humans), experiments.json (Sandbox manifest)
+scripts/      update-status.mjs, test-parser.mjs, icon-preview.html, check-experiment.mjs, test-sandbox.mjs
 .github/workflows/update-status.yml
 README.md
 ```
@@ -150,3 +154,75 @@ python3 -m http.server 8765 --directory public
 `https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/status.json`
 once that file exists on `main`. To force the local copies instead, temporarily clear those URLs
 (or put `PLACEHOLDER` in them) so the app falls back to `/data/status.json`.
+
+## Sandbox experiment library
+`sandbox.html` (the SANDBOX card) lists the entries of `public/data/experiments.json`. The manifest starts empty
+(`{"schema":1,"experiments":[]}`) and the page shows an empty state. Nothing is ever added by the page itself.
+
+### Gate: every entry must pass this BEFORE it is added to experiments.json
+```
+node scripts/check-experiment.mjs https://<experiment-origin>/path/      # page, or a .js URL
+```
+Plain GETs only. It fetches the page and its same-origin scripts (script tags, static imports, up to 40 files) and scans for the
+game's save keys, the cloud save endpoint, owner-key/credential patterns, and checks the origin is not a game environment,
+the course backup or the launcher. Exit 1 lists every hit (rule, file, line; never a credential value) and the entry must not be added.
+It is expected to BLOCK the game's own `game.js`; that proves the scan works. `node scripts/test-sandbox.mjs` runs the offline checks.
+
+### Entry schema
+```
+{ "id": "ragdoll-1",              // required, [A-Za-z0-9_-], max 64, unique
+  "name": "Ragdoll",              // required
+  "category": "physics",          // physics | building | vfx (anything else: generic cone icon, shown only under All)
+  "thumbnail": "assets/experiments/ragdoll-1.png",  // optional, MUST be under assets/experiments/
+  "description": "short text",
+  "url": "https://...",           // required, permanent, https only, origin must differ from every game env,
+                                  // the course backup and the launcher
+  "build_id": "optional",
+  "updated": "2026-12-06",        // ISO date
+  "status": { "gameplay": "untested" },  // untested (default) | testing | failed | verified (only on Mike's word)
+  "starred": false, "archived": false,   // defaults; the phone can override both locally
+  "versions": [ { "id": "v0", "url": "https://...", "build_id": "...", "date": "2026-12-05" } ]  // card shows "Older versions"
+}
+```
+`status.link` is not read: the link status (up / down / unknown) is always a live check from the phone. It is a no-cors HEAD request
+with an 8 s timeout, so "up" means the server answered (it cannot see HTTP status codes), "down" means a network error while online,
+and anything else (timeout, offline) is "unknown". `gameplay` is never inferred.
+Invalid entries (bad id, non-https URL, protected origin, duplicate id) are skipped and counted on the page.
+
+### Thumbnails
+Drop `public/assets/experiments/<id>.png` (png, jpg, webp, gif or svg) and set `"thumbnail": "assets/experiments/<id>.png"`.
+That is served by the existing `/assets/*` rule; if it is missing or fails to load the card falls back to the category icon.
+Any other thumbnail path is ignored by the guard.
+
+### Per-phone state (localStorage, key `ccg_launcher_sandbox_v1`, launcher origin only)
+star (starred sort first), archive/unarchive (hidden unless the Archived toggle is on), last played (set when a card is opened), toggle state.
+
+### Fullscreen shell for experiments
+Cards open `play?exp=<id>` (older versions: `play?exp=<id>&v=<version id>`). `play.js` accepts ONLY an env key from `config.js`
+or an id that exists in `experiments.json` and passes the guard (https, no credentials, origin not protected). Anything else shows
+an error with a link back. Back tab returns to `sandbox` for experiments, `./` for DEV / QA / Asset Lab (unchanged).
+
+### Save isolation (checked against live QA and DEV code, 2026-12-06)
+Game save paths: localStorage (ccg_* keys, see SAVE_KEYS in `scripts/check-experiment.mjs`), sessionStorage, cookies (ccg_fps, ccg_pd,
+ccg_lastload), the owner key `ccg_owner_key_v1` (stored from an `#ok=` URL token, sent as `x-owner-key`), and the cloud course
+store at `https://ccg-course-backup.pages.dev/api/course` (only active with `oregon9=1`; writes need the owner key). No IndexedDB
+database is opened. The launcher uses only `ccg_shell_home_y` and `ccg_launcher_sandbox_v1`, never touches cookies, IndexedDB,
+the cloud endpoint or any owner key, and never puts `ok=` in a URL.
+
+### Fullscreen review (code and HTTP only)
+- iframe has `allow="autoplay; fullscreen; ..."`; sound must start from a tap inside the game (iOS rule), which the frame receives directly.
+- Shell adds no touch/gesture handlers on the frame (no preventDefault anywhere); `touch-action:none` is only on the back tab.
+- iPhone Safari has no element fullscreen for iframes; the frame is already full-viewport, so none is needed.
+- iOS partitions third-party iframe storage by top-level site: an experiment framed in the launcher has its OWN localStorage, separate from
+  opening it directly in Safari and separate from the game. Experiments hosted on a game origin are refused by the guard.
+- An experiment host that sends `X-Frame-Options` or CSP `frame-ancestors` cannot be framed (blank frame). Check before adding.
+
+### iPhone check list (Mike)
+1. Home-screen icon opens the launcher full-screen; tap SANDBOX; page loads, empty state shows until entries exist.
+2. For each entry: tap card, no Safari bars; touch/drag/shot controls work; frame rate normal.
+3. Sound starts after the first tap in the game; stays on after a second launch.
+4. Left "‹" tab: tap twice to return to Sandbox (not the launcher); drag it if it covers a control.
+5. Star: card jumps to the top and stays after closing and reopening. Archive hides it; Archived toggle shows it; Unarchive restores.
+6. Last played updates after you open a card and come back.
+7. Link badge shows up/down/unknown sensibly (turn on airplane mode: should say unknown, not down).
+8. Settings saved inside an experiment in the launcher are separate from Safari (expected). Courses and cloud saves are unaffected.

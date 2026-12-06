@@ -50,19 +50,66 @@ dd.unk{color:#9fb3cc;font-weight:600;font-style:italic}
 dd.dash{color:#e8eef6;font-weight:700;font-style:normal}
 .lab-note{margin:5px 0 0;font-size:11px;font-weight:600;letter-spacing:.02em;color:#c5d4e8}
 .chev{position:absolute;right:9px;top:50%;transform:translateY(-52%);font-size:28px;line-height:1;color:rgba(255,255,255,.55);font-weight:300}
-.card.disabled{cursor:default;border-style:dashed;border-color:rgba(255,255,255,.28);
-  background:linear-gradient(160deg,rgba(40,50,66,.62),rgba(24,32,44,.66));padding-right:12px}
-.card.disabled .art{filter:grayscale(.85) brightness(.8) drop-shadow(0 5px 6px rgba(0,0,0,.4));opacity:.8}
-.card.disabled h2{color:#c9d3df;text-shadow:0 2px 0 #3a4452}
-.soon{margin:8px 0 0;font-size:17px;font-weight:800;letter-spacing:.04em;color:#e1e8f1}
 .foot{margin-top:10px;font-size:12.5px;line-height:1.4;font-weight:600;color:#fff;text-align:center;
   text-shadow:0 1px 2px rgba(0,30,10,.95),0 0 8px rgba(0,20,0,.55);padding:0 6px}
 .foot p{margin:0}
 .checked{margin-bottom:4px;font-size:13px;font-weight:700;color:#fff}
-body.is-stale .card:not(.disabled) .meta,
-body.is-stale .card:not(.disabled) .pill,
-body.is-stale .card:not(.disabled) .lab-note{
+body.is-stale .card .meta,
+body.is-stale .card .pill,
+body.is-stale .card .lab-note:not(.sb-sub){
   filter:grayscale(1);opacity:.55;
 }
 @media (max-height:700px){.logo{width:min(50vw,220px)}h2{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* ---- Sandbox experiment library (sandbox.html) ---- */
+.sb-top{display:flex;align-items:center;gap:12px;padding:6px 0 4px}
+.sb-back{flex:0 0 auto;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:linear-gradient(160deg,#0c2a52,#061a38);border:2px solid rgba(255,255,255,.3);color:#ffc928;font-size:30px;font-weight:900;line-height:1;
+  box-shadow:0 4px 10px rgba(0,15,45,.45)}
+.sb-back:active{transform:scale(.94);border-color:var(--orange)}
+.sb-title{margin:0;flex:1;text-align:center;font-size:clamp(40px,14vw,64px);line-height:1;font-weight:900;font-style:italic;letter-spacing:.01em;white-space:nowrap;
+  -webkit-text-stroke:4px #0b2a52;paint-order:stroke fill;text-shadow:0 4px 0 #0b2a52,0 6px 10px rgba(0,0,0,.4);padding-right:48px}
+.sb-title .a{color:#ff9a1f}.sb-title .b{color:#4fb3ff}
+.sb-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 12px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sb-chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:800 13.5px var(--font);color:#fff;padding:9px 11px;border-radius:999px;cursor:pointer;
+  background:linear-gradient(160deg,rgba(10,40,84,.85),rgba(6,24,52,.88));border:2px solid rgba(255,255,255,.28)}
+.chip[aria-pressed="true"]{background:linear-gradient(#ffd23f,#f5b300);color:#2a1a00;border-color:#fff2b0}
+.xlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.xcard{position:relative;display:flex;flex-direction:column;padding:10px 12px 8px 10px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(10,40,84,.82),rgba(6,24,52,.86));
+  -webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);
+  border:2px solid rgba(255,255,255,.22);box-shadow:0 6px 16px rgba(0,15,45,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.xcard.is-starred{border-color:rgba(255,210,63,.75)}
+.xcard.is-archived{opacity:.6}
+.xhit{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;padding-right:18px}
+.xhit:active{opacity:.8}
+.xart{flex:0 0 auto;width:84px;height:84px;object-fit:contain;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+.xart svg{width:76px;height:76px}
+img.xart.thumb{border-radius:14px;object-fit:cover}
+.xbody{flex:1;min-width:0}
+.xbody h2{font-size:21px;white-space:normal;line-height:1.05}
+.xsub{margin:0 0 3px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.xdesc{margin:4px 0 0;font-size:12.5px;line-height:1.3;color:#d5e3f5;font-weight:600}
+.xacts{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
+.xbtn{font:800 12px var(--font);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 11px;cursor:pointer}
+.xbtn.on{background:#ffd23f;color:#2a1a00;border-color:#fff2b0}
+.xlink{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--mute)}
+.xlink i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#8696ad}
+.xlink.up i{background:var(--green)}.xlink.down i{background:var(--red)}
+.xold{margin-top:6px;font-size:12px;font-weight:700}
+.xold summary{cursor:pointer;color:var(--mute);padding:4px 0}
+.xold ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:4px}
+.xold a{display:flex;justify-content:space-between;gap:8px;color:#bfe0ff;text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07)}
+.sb-empty{margin:24px 8px;padding:22px 18px;border-radius:22px;text-align:center;font-weight:700;line-height:1.4;
+  background:linear-gradient(160deg,rgba(10,40,84,.82),rgba(6,24,52,.86));border:2px dashed rgba(255,255,255,.3)}
+.sb-empty svg{width:72px;height:72px;margin-bottom:6px}
+.sb-empty small{display:block;margin-top:4px;color:var(--mute);font-weight:600;font-size:13px}
+.sb-foot{margin-top:auto;padding:16px 0 4px;text-align:center}
+.sb-toggle{display:inline-flex;align-items:center;gap:12px;font:800 16px var(--font);color:#fff;cursor:pointer;padding:8px 18px;border-radius:999px;
+  background:linear-gradient(160deg,rgba(10,40,84,.85),rgba(6,24,52,.88));border:2px solid rgba(255,255,255,.28)}
+.sb-toggle i{position:relative;width:46px;height:26px;border-radius:999px;background:#59657a;transition:background .15s}
+.sb-toggle i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sb-toggle[aria-checked="true"] i{background:var(--green)}.sb-toggle[aria-checked="true"] i:after{left:23px}
+.sb-note{margin:10px 6px 0;font-size:12.5px;font-weight:600;line-height:1.4;color:#fff;text-shadow:0 1px 2px rgba(0,30,10,.95),0 0 8px rgba(0,20,0,.55)}

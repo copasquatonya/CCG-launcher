@@ -4,6 +4,9 @@
 window.CCG_LAUNCHER = {
   statusUrl: 'https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/status.json',
   verificationUrl: 'https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/verification.json',
+  // Origins an experiment may never be served from (shared storage / keys). Game
+  // environment origins are added automatically from envUrls below.
+  protectedOrigins: ['https://ccg-course-backup.pages.dev'],
   staleAfterMs: 45 * 60 * 1000,
   // Fullscreen shell (play.html) targets. Same URLs the cards opened before.
   envUrls: {

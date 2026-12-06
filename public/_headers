@@ -20,6 +20,16 @@
   Cache-Control: no-cache
 /play.js
   Cache-Control: no-cache
+/sandbox
+  Cache-Control: no-cache
+/sandbox.html
+  Cache-Control: no-cache
+/sandbox.js
+  Cache-Control: no-cache
+/guard.js
+  Cache-Control: no-cache
+/play.html
+  Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

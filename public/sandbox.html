@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CCG Sandbox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1470e1">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CCG Studio">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="sb-top">
+    <a class="sb-back" href="./" aria-label="Back to launcher">&#8249;</a>
+    <h1 class="sb-title"><span class="a">SAND</span><span class="b">BOX</span></h1>
+  </header>
+  <div class="sb-chips" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="physics" aria-pressed="false">Physics</button>
+    <button class="chip" data-f="building" aria-pressed="false">Building</button>
+    <button class="chip" data-f="vfx" aria-pressed="false">VFX</button>
+    <button class="chip" data-f="starred" aria-pressed="false">&#9733; Starred</button>
+  </div>
+  <ul id="list" class="xlist"></ul>
+  <div id="empty" class="sb-empty" hidden></div>
+  <footer class="sb-foot">
+    <button id="arch" class="sb-toggle" role="switch" aria-checked="false"><i></i>Archived</button>
+    <p class="sb-note">Browse and run studio sandbox builds. Stars, archive and last played are saved on this phone only.</p>
+  </footer>
+</main>
+<script src="config.js"></script>
+<script src="guard.js"></script>
+<script src="sandbox.js"></script>
+</body>
+</html>
