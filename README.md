@@ -1,7 +1,7 @@
-# ccg-launcher
+# CCG-launcher
 
 iPhone home-screen launcher for the Crazy Cart Golf studio environments.
-Static site, no framework, no build step. Target: public GitHub repo `ccg-launcher`,
+Static site, no framework, no build step. Target: public GitHub repo `copasquatonya/CCG-launcher`,
 Cloudflare Pages project `ccg-launcher-janov`, URL `https://ccg-launcher-janov.pages.dev`.
 
 Home screen: four cards. **DEV**, **QA**, **ASSET LAB** open their environment in a new tab
@@ -40,16 +40,17 @@ raw-GitHub 5-minute cache.
    Heartbeats therefore do **not** consume Pages builds.
    Docs: https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/#skipping-a-build-via-a-commit-message
 3. The live page reads status (and verification) from
-   `https://raw.githubusercontent.com/<owner>/ccg-launcher/main/public/data/status.json`.
+   `https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/status.json`.
    Measured Dec 5, 2026: `Access-Control-Allow-Origin: *` and `Cache-Control: max-age=300`
    (5 minutes). 15-minute polls + a 5-minute CDN cache + typical cron delay stay inside
    the 45-minute stale threshold. The page does not cache-bust that URL (and does not
    send custom headers, which would trip a CORS preflight that GitHub raw 403s).
-4. The GitHub owner is a placeholder in **one file**, `public/config.js`. Until it is
-   replaced, the page falls back to same-origin `/data/status.json` (local preview;
-   on Pages that file only updates when a non-skipped commit deploys, and will
-   correctly go STALE after 45 minutes). If the configured raw URL fails, the page
-   shows **unknown**, not an older copy as if it were fresh.
+4. The raw GitHub URLs live in **one file**, `public/config.js`. The app uses those URLs
+   when they are set and do not contain a `YOUR_GITHUB_OWNER` or `PLACEHOLDER` marker;
+   otherwise it falls back to same-origin `/data/status.json` (useful for local preview
+   before the repo exists). If a configured raw URL fails, the page shows **unknown**,
+   not an older same-origin copy as if it were fresh. The URLs already point at
+   `copasquatonya/CCG-launcher`.
 
 Option (C), a Cloudflare Worker cron, is a different product. WRENCH is limited to
 the Pages project `ccg-launcher-janov` and this repo, so it is not used.
@@ -101,16 +102,18 @@ The key is the build ID alone, so if DEV and QA carry the same label, one entry 
 ## Deploy: Cloudflare Pages native Git integration (no wrangler, no deploy workflow)
 What Mike must set:
 
-1. Create a **public** GitHub repo `ccg-launcher` and push this repo (`git remote add origin ...; git push -u origin main`).
-2. Repo Settings -> Actions -> General -> Workflow permissions: **Read and write** (the workflow commits `public/data/status.json`).
+1. The **public** GitHub repo `copasquatonya/CCG-launcher` already exists. Push (or force-push) this repo's `main` to it.
+2. The workflow already declares top-level `permissions: contents: write`, so the default `GITHUB_TOKEN` can commit
+   `public/data/status.json` without changing the repo's Actions Workflow permissions setting.
    Run the workflow once from the Actions tab (`workflow_dispatch`) and confirm a `[CI Skip] status: heartbeat` commit lands.
-3. Cloudflare dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git -> pick `ccg-launcher`.
+3. Cloudflare dashboard -> Workers & Pages -> Create -> Pages -> Connect to Git -> pick `CCG-launcher`.
 4. Project name `ccg-launcher-janov`, production branch **`main`**, framework preset **None**, build command **empty**,
    build output directory **`public`**. Deploy. Optional: set Preview branches to **None** so other branches never spend the 500-build cap
    (not required for heartbeats, which already use `[CI Skip]` on `main`).
-5. Edit `public/config.js`: replace `YOUR_GITHUB_OWNER` with the GitHub user or org that owns the repo. Commit **without**
-   `[CI Skip]` so this change actually deploys. Until that is set, the live page falls back to the copy of `data/status.json`
-   from the last real deploy and will show STALE after 45 minutes.
+5. `public/config.js` already points at
+   `https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/status.json`
+   (and the matching `verification.json`). The first push that includes this file should **not** use `[CI Skip]`,
+   so Cloudflare deploys it. After that, heartbeats use `[CI Skip]` and the live page reads status from raw GitHub.
 
 `_headers` still sets no-cache on pages and `no-store` on `/data/*` for the fallback copy.
 
@@ -143,4 +146,7 @@ node scripts/update-status.mjs          # refresh public/data/status.json from l
 python3 -m http.server 8765 --directory public
 # then open http://127.0.0.1:8765/
 ```
-`public/config.js` still has the owner placeholder, so the local page reads `/data/status.json`.
+`public/config.js` already points at the raw GitHub URLs, so a local preview also reads
+`https://raw.githubusercontent.com/copasquatonya/CCG-launcher/main/public/data/status.json`
+once that file exists on `main`. To force the local copies instead, temporarily clear those URLs
+(or put `PLACEHOLDER` in them) so the app falls back to `/data/status.json`.
