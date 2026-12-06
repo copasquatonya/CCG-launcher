@@ -1,0 +1,17 @@
+{
+  "name": "CCG Studio",
+  "short_name": "CCG Studio",
+  "description": "Crazy Cart Golf studio launcher: DEV, QA, Asset Lab.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1470e1",
+  "theme_color": "#1470e1",
+  "icons": [
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

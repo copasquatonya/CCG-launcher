@@ -1,0 +1,20 @@
+# Cloudflare Pages headers. Data and entry points must never be stale.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: no-cache
+/style.css
+  Cache-Control: no-cache
+/manifest.json
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: no-store
+/assets/*
+  Cache-Control: public, max-age=3600
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex
