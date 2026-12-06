@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "last_checked": "2026-12-06T09:53:21.276Z",
+  "last_checked": "2026-12-06T17:30:01.647Z",
   "envs": {
     "dev": {
-      "build": "12/5j",
-      "label_time": "hole intro diag",
-      "label_raw": "12/5j · hole intro diag",
-      "first_seen": "2026-12-06T09:53:21.276Z",
+      "build": "12/5q",
+      "label_time": "editor label fix",
+      "label_raw": "12/5q · editor label fix",
+      "first_seen": "2026-12-06T17:30:01.647Z",
       "error": null,
       "source_url": "https://stage.ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
     },
