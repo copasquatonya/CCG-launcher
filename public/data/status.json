@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "last_checked": "2026-12-07T04:43:15.906Z",
+  "last_checked": "2026-12-07T16:26:46.386Z",
   "envs": {
     "dev": {
-      "build": "12/6p",
+      "build": "12/6w",
       "label_time": "owner workflow",
-      "label_raw": "12/6p · owner workflow",
-      "first_seen": "2026-12-07T04:43:15.906Z",
+      "label_raw": "12/6w · owner workflow",
+      "first_seen": "2026-12-07T16:26:46.386Z",
       "error": null,
       "source_url": "https://stage.ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
     },
     "qa": {
-      "build": "12/4bl",
-      "label_time": "5:25 PM",
-      "label_raw": "12/4bl · 5:25 PM",
-      "first_seen": "2026-12-06T23:37:59.666Z",
+      "build": "12/6u",
+      "label_time": "owner workflow",
+      "label_raw": "12/6u · owner workflow",
+      "first_seen": "2026-12-07T16:26:46.386Z",
       "error": null,
       "source_url": "https://ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
     },
