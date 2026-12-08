@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "last_checked": "2026-12-07T16:26:46.386Z",
+  "last_checked": "2026-12-08T05:24:47.109Z",
   "envs": {
     "dev": {
-      "build": "12/6w",
+      "build": "12/7n",
       "label_time": "owner workflow",
-      "label_raw": "12/6w · owner workflow",
-      "first_seen": "2026-12-07T16:26:46.386Z",
+      "label_raw": "12/7n · owner workflow",
+      "first_seen": "2026-12-08T05:24:47.109Z",
       "error": null,
       "source_url": "https://stage.ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
     },
