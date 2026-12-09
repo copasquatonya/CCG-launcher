@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_checked": "2026-12-09T02:47:56.849Z",
+  "last_checked": "2026-12-09T15:36:53.629Z",
   "envs": {
     "dev": {
       "build": "12/7n",
@@ -22,8 +22,8 @@
       "build": null,
       "label_time": null,
       "label_raw": null,
-      "fingerprint": "81bf9840bdb394c7",
-      "first_seen": "2026-12-06T03:39:40.782Z",
+      "fingerprint": "f476a964c8f81ec1",
+      "first_seen": "2026-12-09T15:36:53.629Z",
       "error": null,
       "source_url": "https://ccg-lookdev-janov-8646934a.surge.sh/ccg-lookdev/stage/"
     }
