@@ -10,8 +10,8 @@
   'use strict';
   var KEY = 'ccg_launcher_sandbox_v1';
   var LABEL = { physics: 'Physics', building: 'Building', vfx: 'VFX' };
-  var GP_LABEL = { untested: 'UNTESTED', testing: 'TESTING', verified: 'VERIFIED', failed: 'FAILED' };
-  var GP_CLASS = { untested: 's-untested', testing: 's-testing', verified: 's-passed', failed: 's-failed' };
+  var GP_LABEL = { untested: 'UNTESTED', testing: 'TESTING', verified: 'VERIFIED', failed: 'FAILED', planned: 'PLANNED' };
+  var GP_CLASS = { untested: 's-untested', testing: 's-testing', verified: 's-passed', failed: 's-failed', planned: 's-planned' };
 
   // ---- pure helpers (tested in node) ----
   function parseDate(s) {

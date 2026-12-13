@@ -9,7 +9,7 @@
   'use strict';
   var ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
   var CATEGORIES = ['physics', 'building', 'vfx'];
-  var GAMEPLAY = ['untested', 'testing', 'verified', 'failed'];
+  var GAMEPLAY = ['untested', 'testing', 'verified', 'failed', 'planned'];
   var THUMB_RE = /^assets\/experiments\/[A-Za-z0-9._-]+\.(png|jpe?g|webp|gif|svg)$/i;
 
   // https only, no embedded credentials. Returns the origin, or null.

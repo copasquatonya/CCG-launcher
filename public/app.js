@@ -80,7 +80,9 @@
       set(card, 'label_time', '—', 'dash');
       if (note) { note.hidden = false; note.textContent = 'Not labeled'; }
     } else {
-      set(card, 'build', build || 'unknown', build ? '' : 'unk');
+      // dev/qa: the build field is owned by the live-identity reader below
+      // (Mike, Dec 9: identity comes from the deployment, not the feed).
+      if (env !== 'dev' && env !== 'qa') set(card, 'build', build || 'unknown', build ? '' : 'unk');
       set(card, 'label_time', lt || 'unknown', lt ? '' : 'unk');
       if (note) { note.hidden = true; note.textContent = ''; }
     }
@@ -91,8 +93,11 @@
     pill.className = 'pill s-' + s;
     if (e && e.error) card.title = 'Could not read this environment: ' + e.error;
     else card.removeAttribute('title');
+    var ariaBuild = (env === 'dev' || env === 'qa')
+      ? (card.querySelector('[data-f="build"]') || {}).textContent
+      : (build || (env === 'asset_lab' && ok ? 'not labeled' : 'unknown'));
     card.setAttribute('aria-label', card.querySelector('h2').textContent + ', build ' +
-      (build || (env === 'asset_lab' && ok ? 'not labeled' : 'unknown')) + ', ' + s);
+      (ariaBuild || 'unknown') + ', ' + s);
   }
 
   function wipeUnknown(reason) {
@@ -147,5 +152,105 @@
     }
     if (!applyHeartbeat(st, now)) return;
     ENVS.forEach(function (env) { render(env, st, ver); });
+  });
+})();
+// LIVE BUILD IDENTITY (Mike, Dec 9): the DEV and QA cards read their build
+// identity straight from the serving deployment at open, never from the
+// heartbeat feed. Prefer build-id.json (arrives free at the next stamped
+// promotion); fall back to the __ccgPageBuild marker stamped into each
+// deployment's index.html - a 3 KB read, not the 3 MB game.js. If the
+// deployment cannot be reached or names no build, the card says Unavailable
+// rather than anything misleading. The feed keeps the verification pill,
+// label time and first-seen: verification status stays separate from build
+// identity. Game builds are untouched; this is launcher-side only.
+(function () {
+  'use strict';
+  var cfg3 = window.CCG_LAUNCHER || {};
+  if (!cfg3.envUrls) return;
+  function baseOf(env) {
+    var u = cfg3.envUrls[env];
+    if (!u) return null;
+    var i = u.indexOf('/ccg-friend-v1/');
+    if (i >= 0) return u.slice(0, i) + '/ccg-friend-v1/';
+    try { return new URL(u).origin + '/ccg-friend-v1/'; } catch (e) { return null; }
+  }
+  function setBuild(card, text, kind) {
+    var el = card.querySelector('[data-f="build"]');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('unk', kind === 'unk');
+    el.classList.remove('dash');
+  }
+  function unavailable(card, why) {
+    setBuild(card, 'Unavailable', 'unk');
+    card.title = 'Could not read the live build from this deployment: ' + why;
+  }
+  ['dev', 'qa', 'moneyshot'].forEach(function (env) {
+    var card = document.getElementById('card-' + env);
+    var base = baseOf(env);
+    if (!card || !base) return;
+    setBuild(card, 'checking…', 'unk');
+    fetch(base + 'build-id.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json().then(function (m) { return (m && m.id) || null; }, function () { return null; });
+    }, function () { return null; }).then(function (id) {
+      if (id) return id;
+      return fetch(base, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function (html) {
+        var m = /__ccgPageBuild\s*=\s*'([^']+)'/.exec(html);
+        return m && m[1] ? m[1] : null;
+      });
+    }).then(function (id) {
+      if (id) {
+        setBuild(card, id, '');
+        card.title = 'Build read live from the serving deployment.';
+        var pill = card.querySelector('[data-f="status"]');
+        card.setAttribute('aria-label', card.querySelector('h2').textContent + ', build ' + id +
+          ', ' + (pill ? pill.textContent : 'untested'));
+      } else {
+        unavailable(card, 'no build metadata found');
+      }
+    }, function (e) {
+      unavailable(card, e && e.message || String(e));
+    });
+  });
+})();
+// STAGE card: independent of the heartbeat feed. Reads the stable STAGE alias's
+// build-id.json live (stamped by tooling/asset-gate/stamp-build.py), so the card
+// always names the candidate, its purpose and the exact build being served.
+// Repointing = deploying a candidate to the 'stage' branch; nothing to edit here.
+// PURPOSES is launcher-side candidate documentation (purpose is not yet in the
+// stamp); add a line when a new candidate ships. Unknown candidates show the name.
+(function () {
+  'use strict';
+  var PURPOSES = {
+    'Startup Diagnostics': 'Startup crash diagnostics: boot ledger, previous-start report card, start history via the footer, hidden owner card.'
+  };
+  var cfg2 = window.CCG_LAUNCHER || {};
+  var card = document.getElementById('card-stage');
+  if (!card || !cfg2.envUrls || !cfg2.envUrls.stage) return;
+  var base = cfg2.envUrls.stage.split('/ccg-friend-v1/')[0] + '/ccg-friend-v1/';
+  fetch(base + 'build-id.json', { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(function (m) {
+    var q = function (f) { return card.querySelector('[data-f="' + f + '"]'); };
+    var cand = q('candidate'), build = q('build'), purp = q('purpose'), pill = q('status');
+    if (cand) { cand.textContent = m.candidate || 'unnamed'; cand.classList.remove('unk'); }
+    if (build) { build.textContent = m.id || 'unknown'; build.classList.remove('unk'); }
+    if (purp) { purp.textContent = PURPOSES[m.candidate] || 'STAGE candidate under test.'; purp.hidden = false; }
+    if (pill) { pill.textContent = 'TESTING'; pill.className = 'pill s-testing'; }
+    card.setAttribute('aria-label', 'STAGE, candidate ' + (m.candidate || 'unnamed') + ', build ' + (m.id || 'unknown'));
+    card.title = '';
+  }, function (e) {
+    // Rejection path must say Unavailable, never stay 'unknown' (Dot
+    // CCG-QA-LAUNCHER-2026-12-09 FAIL; fix approved by Mike Dec 9).
+    var q = function (f) { return card.querySelector('[data-f="' + f + '"]'); };
+    var cand = q('candidate'), build = q('build');
+    if (cand) { cand.textContent = 'Unavailable'; cand.classList.add('unk'); }
+    if (build) { build.textContent = 'Unavailable'; build.classList.add('unk'); }
+    card.title = 'Could not read the STAGE build metadata: ' + (e && e.message || e);
   });
 })();

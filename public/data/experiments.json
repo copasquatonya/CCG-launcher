@@ -1,1 +1,14 @@
-{"schema":1,"experiments":[]}
+{"schema":1,"experiments":[
+ {
+  "id": "ragdoll",
+  "name": "RAGDOLL",
+  "category": "physics",
+  "url": "https://ccg-ragdoll-janov.pages.dev/",
+  "build_id": "ragdoll 12/6a",
+  "updated": "2026-12-09",
+  "description": "Chip ragdoll crash sandbox: speed, angle, gravity, bounce and friction controls, with slow, pause, spin and debug toggles. Working hosted build.",
+  "status": {"gameplay": "testing"},
+  "starred": true,
+  "versions": []
+ }
+]}

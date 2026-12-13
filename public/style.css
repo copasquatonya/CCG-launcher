@@ -42,6 +42,7 @@ h2{margin:0;font-size:23px;line-height:1;font-weight:900;letter-spacing:.02em;co
 .pill{font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:999px;color:#10202e;white-space:nowrap}
 .s-passed{background:var(--green)} .s-untested{background:var(--yellow)}
 .s-failed{background:var(--red);color:#fff} .s-testing{background:var(--blue);color:#04203e}
+.s-planned{background:#8a97a8;color:#10202e}
 .meta{margin:0;display:grid;gap:3px}
 .meta>div{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:13px;line-height:1.25}
 dt{color:var(--mute);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;flex:0 0 auto}

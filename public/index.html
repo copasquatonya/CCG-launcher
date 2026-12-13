@@ -29,6 +29,21 @@
 
   <ul class="cards">
     <li>
+      <a class="card" id="card-stage" data-env="stage"
+         href="play?env=stage">
+        <img class="art" src="assets/card-stage.png?v=1.1.2" width="300" height="300" alt="">
+        <div class="body">
+          <div class="head"><h2>STAGE</h2><span class="pill s-untested" data-f="status">UNTESTED</span></div>
+          <dl class="meta">
+            <div><dt>Candidate</dt><dd data-f="candidate">unknown</dd></div>
+            <div><dt>Build</dt><dd data-f="build">unknown</dd></div>
+          </dl>
+          <p class="lab-note" data-f="purpose" hidden></p>
+        </div>
+        <span class="chev" aria-hidden="true">&#8250;</span>
+      </a>
+    </li>
+    <li>
       <a class="card" id="card-dev" data-env="dev"
          href="play?env=dev">
         <img class="art" src="assets/card-dev.png" width="300" height="300" alt="">
@@ -59,6 +74,20 @@
       </a>
     </li>
     <li>
+      <a class="card" id="card-moneyshot" data-env="moneyshot"
+         href="play?env=moneyshot">
+        <img class="art" src="assets/card-moneyshot.png?v=1.1.2" width="300" height="300" alt="">
+        <div class="body">
+          <div class="head"><h2>MONEY SHOT</h2><span class="pill s-testing" data-f="status">TESTING</span></div>
+          <dl class="meta">
+            <div><dt>Build</dt><dd data-f="build">unknown</dd></div>
+          </dl>
+          <p class="lab-note">Isolated Director tool. Not part of DEV or QA.</p>
+        </div>
+        <span class="chev" aria-hidden="true">&#8250;</span>
+      </a>
+    </li>
+    <li>
       <a class="card" id="card-asset_lab" data-env="asset_lab"
          href="play?env=asset_lab">
         <img class="art" src="assets/card-asset-lab.png" width="300" height="300" alt="">
@@ -74,6 +103,7 @@
         <span class="chev" aria-hidden="true">›</span>
       </a>
     </li>
+    
     <li>
       <a class="card" id="card-sandbox" href="sandbox">
         <img class="art" src="assets/card-sandbox.png" width="300" height="300" alt="">
@@ -87,6 +117,7 @@
   </ul>
 
   <footer class="foot">
+    <p id="release" class="release">Launcher v1.1.2 &#183; build L1.1.2-f3e09f1d</p>
     <p id="checked" class="checked">Last checked: unknown</p>
     <p>Build labels are read from each environment's own code. “First seen” is when this launcher first saw that build, not a deploy time.</p>
   </footer>
