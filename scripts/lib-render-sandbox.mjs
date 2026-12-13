@@ -43,7 +43,7 @@ const tick = (ms = 60) => new Promise((r) => setTimeout(r, ms));
 
 // options: stored (sandbox state JSON), storage (initial localStorage map), hash, pathname.
 // Returns the rendered cards (plain JSON) plus live handles for interaction tests.
-export async function renderSandbox(publicDir, manifestText, { stored = null, storage = {}, hash = '', pathname = '/sandbox' } = {}) {
+export async function renderSandbox(publicDir, manifestText, { stored = null, storage = {}, hash = '', pathname = '/sandbox', storageDisabled = false } = {}) {
   const main = wrap('main'), list = wrap('ul'), empty = wrap('div'), arch = wrap('button');
   main.appendChild(list); main.appendChild(empty);
   const chips = ['all', 'physics', 'building', 'vfx', 'starred'].map((f) => { const c = wrap('button'); c.dataset.f = f; return c; });
@@ -54,9 +54,9 @@ export async function renderSandbox(publicDir, manifestText, { stored = null, st
   const ctx = {
     document: { getElementById: (id) => ({ list, empty, arch }[id] || null), querySelectorAll: () => chips, createElement: (t) => wrap(t), createTextNode: (s) => { const t = wrap('#text'); t.textContent = s; return t; } },
     localStorage: {
-      getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
-      setItem: (k, v) => { store[k] = String(v); },
-      removeItem: (k) => { delete store[k]; }
+      getItem: (k) => { if (storageDisabled) throw new Error('Storage unavailable'); return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+      setItem: (k, v) => { if (storageDisabled) throw new Error('Storage unavailable'); store[k] = String(v); },
+      removeItem: (k) => { if (storageDisabled) throw new Error('Storage unavailable'); delete store[k]; }
     },
     history: { replaceState: (s, t, u) => { replaced.push(String(u)); location.hash = ''; } },
     navigator: { onLine: true },

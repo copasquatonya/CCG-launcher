@@ -135,7 +135,7 @@
     (function setupLink() {
       var f = G.parseLanFragment(location.hash);
       if (!f) return;
-      if (f.action === 'set') { lanSave(f.host); say('Saved from setup link: ' + f.host); }
+      if (f.action === 'set') { if (lan && lan.host) { say('Already saved: ' + lan.host + '. Reset first to change it.'); } else { lanSave(f.host); say('Saved from setup link: ' + f.host); } }
       else if (f.action === 'clear') { lanClear(); say('LAN setup cleared on this device.'); }
       else say('Setup link not valid. Nothing changed.');
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
