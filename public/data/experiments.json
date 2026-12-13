@@ -10,5 +10,27 @@
   "status": {"gameplay": "testing"},
   "starred": true,
   "versions": []
+ },
+ {
+  "id": "shoreline-pond3b",
+  "name": "Shoreline pond3b",
+  "category": "building",
+  "lan": true,
+  "localPort": 8085,
+  "path": "/ccg-friend-v1/?test=par4-v1&studio=1&oregon9=1#h=1",
+  "build_id": "12/7z4-iso3-pond3b",
+  "updated": "2026-12-12",
+  "description": "SHA-256 ad32023050db7a7fb029b780679448e3fd285c7b98339d97b122eebd3855bf9e. LAN only, plain HTTP. Saves are not certified on iPhone."
+ },
+ {
+  "id": "fence-builder-v006",
+  "name": "Fence Builder v006",
+  "category": "building",
+  "lan": true,
+  "localPort": 8083,
+  "path": "/v006/",
+  "build_id": "v006 (version)",
+  "updated": "2026-12-12",
+  "description": "SHA-256 7290ad66c7160f4ce94377bd01f729a83e82448ed8f71655e2f7459631a95c8f. LAN only, plain HTTP. Saves are not certified on iPhone."
  }
 ]}

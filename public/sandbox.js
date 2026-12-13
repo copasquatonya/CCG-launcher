@@ -9,6 +9,9 @@
 })(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
   var KEY = 'ccg_launcher_sandbox_v1';
+  var LAN_BADGE = 'LAN \u2014 Home Wi-Fi required';
+  // LAN host for lan:true cards, saved on this device only as {host}. Never in the public files.
+  var LAN_KEY = 'ccg_launcher_lan_v1';
   var LABEL = { physics: 'Physics', building: 'Building', vfx: 'VFX' };
   var GP_LABEL = { untested: 'UNTESTED', testing: 'TESTING', verified: 'VERIFIED', failed: 'FAILED', planned: 'PLANNED' };
   var GP_CLASS = { untested: 's-untested', testing: 's-testing', verified: 's-passed', failed: 's-failed', planned: 's-planned' };
@@ -97,6 +100,47 @@
     try { st = cleanState(localStorage.getItem(KEY)); } catch (e) {}
     function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
     var filter = 'all', entries = [], loadFailed = false, skipped = 0, links = {};
+    // ---- LAN connection settings (host only; each card brings its own localPort + path) ----
+    var lan = null, lanTouched = false, panel, panelCur, panelIn, panelMsg;
+    try { lan = G.cleanLanConfig(localStorage.getItem(LAN_KEY)); } catch (e) {}
+    function lanSave(h) { lan = { host: h }; try { localStorage.setItem(LAN_KEY, JSON.stringify(lan)); } catch (e) {} }
+    function lanClear() { lan = null; try { localStorage.removeItem(LAN_KEY); } catch (e) {} }
+    function say(t) { panelMsg.textContent = t; }
+    function lanUpdate() {
+      var h = G.privateIPv4(panelIn.value);
+      if (!h) { say('Not a private IPv4 address. Nothing changed.'); return; }
+      lanSave(h); panelIn.value = ''; say('Saved: ' + h); render();
+    }
+    function openPanel() {
+      panel.hidden = false; panel.open = true;
+      if (panel.scrollIntoView) panel.scrollIntoView();
+      if (panelIn.focus) panelIn.focus();
+    }
+    (function buildPanel() {
+      panel = el('details', 'lanset'); panel.id = 'lanset'; panel.hidden = true; panel.open = !lan;
+      panel.appendChild(el('summary', null, 'Connection settings'));
+      var cur = el('p', 'lanset-cur'); cur.appendChild(el('span', null, 'Home LAN host: ')); panelCur = el('b'); cur.appendChild(panelCur); panel.appendChild(cur);
+      panelIn = el('input', 'lanset-in'); panelIn.type = 'text'; panelIn.inputMode = 'decimal'; panelIn.autocomplete = 'off';
+      panelIn.spellcheck = false; panelIn.placeholder = 'Home PC private IPv4 address'; panelIn.setAttribute('aria-label', 'Home PC private IPv4 address');
+      var up = el('button', 'xbtn', 'Update'), rs = el('button', 'xbtn', 'Reset'); up.type = 'button'; rs.type = 'button';
+      var row = el('div', 'lanset-row'); row.appendChild(panelIn); row.appendChild(up); row.appendChild(rs); panel.appendChild(row);
+      panelMsg = el('p', 'lanset-msg'); panelMsg.setAttribute('role', 'status'); panel.appendChild(panelMsg);
+      panel.appendChild(el('p', 'lanset-note', 'Saved on this phone only. LAN cards need your home Wi-Fi.'));
+      up.addEventListener('click', lanUpdate);
+      panelIn.addEventListener('keydown', function (ev) { if (ev && ev.key === 'Enter') lanUpdate(); });
+      rs.addEventListener('click', function () { lanClear(); panelIn.value = ''; say('Reset. LAN cards are not set up on this device.'); render(); });
+      list.parentNode.insertBefore(panel, list);
+    })();
+    // One-time setup link: #lan=<host> saves, #lan=clear clears. The fragment is removed right away.
+    (function setupLink() {
+      var f = G.parseLanFragment(location.hash);
+      if (!f) return;
+      if (f.action === 'set') { lanSave(f.host); say('Saved from setup link: ' + f.host); }
+      else if (f.action === 'clear') { lanClear(); say('LAN setup cleared on this device.'); }
+      else say('Setup link not valid. Nothing changed.');
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      lanTouched = true; panel.open = true;
+    })();
 
     function showEmpty(title, sub, icon) {
       empty.hidden = false; empty.textContent = '';
@@ -110,8 +154,13 @@
     }
     function card(r) {
       var e = r.e, li = el('li', 'xcard' + (r.x.starred ? ' is-starred' : '') + (r.x.archived ? ' is-archived' : ''));
-      var a = el('a', 'xhit'); a.href = 'play?exp=' + encodeURIComponent(e.id);
-      a.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
+      var a = el('a', 'xhit');
+      // LAN builds are plain-HTTP pages: a normal top-level link (never the play iframe),
+      // built from the host saved on this device. Not set up = no link.
+      var lanHref = e.lan ? G.lanLink(e, lan && lan.host) : null;
+      if (e.lan) { if (lanHref) { a.href = lanHref; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else a.setAttribute('aria-disabled', 'true'); }
+      else a.href = 'play?exp=' + encodeURIComponent(e.id);
+      if (!e.lan || lanHref) a.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
       var art;
       function icon() {
         art = el('div', 'xart');
@@ -126,15 +175,19 @@
       } else a.appendChild(icon());
       var b = el('div', 'xbody'), h = el('div', 'head');
       h.appendChild(el('h2', null, e.name));
-      h.appendChild(el('span', 'pill ' + GP_CLASS[e.gameplay], GP_LABEL[e.gameplay]));
+      if (!e.lan) h.appendChild(el('span', 'pill ' + GP_CLASS[e.gameplay], GP_LABEL[e.gameplay]));
       b.appendChild(h);
-      b.appendChild(el('p', 'xsub', (LABEL[e.category] || 'Experiment') + (e.build_id ? ' \u00b7 ' + e.build_id : '')));
+      if (e.lan) { var bh = el('div', 'head'); bh.appendChild(el('span', 'pill s-untested', LAN_BADGE)); b.appendChild(bh); }
+      else b.appendChild(el('p', 'xsub', (LABEL[e.category] || 'Experiment') + (e.build_id ? ' \u00b7 ' + e.build_id : '')));
       var dl = el('dl', 'meta');
-      [['Updated', fmtDay(e.updated)], ['Last played', fmtPlayed(r.x.played)]].forEach(function (p) {
+      var rows = [['Updated', fmtDay(e.updated)], ['Last played', fmtPlayed(r.x.played)]];
+      if (e.lan) rows.unshift(['Build ID', e.build_id || 'unknown']);
+      rows.forEach(function (p) {
         var d = el('div'); d.appendChild(el('dt', null, p[0])); var dd = el('dd', null, p[1]); if (p[1] === 'unknown' || p[1] === 'never') dd.className = 'unk'; d.appendChild(dd); dl.appendChild(d);
       });
       b.appendChild(dl);
       if (e.description) b.appendChild(el('p', 'xdesc', e.description));
+      if (e.lan && !lanHref) b.appendChild(el('p', 'xsetup', 'Not set up on this device'));
       a.appendChild(b); a.appendChild(el('span', 'chev', '\u203a'));
       li.appendChild(a);
       var acts = el('div', 'xacts');
@@ -142,7 +195,10 @@
       star.addEventListener('click', function () { st.starred[e.id] = !r.x.starred; save(); render(); });
       var ar = el('button', 'xbtn', r.x.archived ? 'Unarchive' : 'Archive');
       ar.addEventListener('click', function () { st.archived[e.id] = !r.x.archived; save(); render(); });
-      acts.appendChild(star); acts.appendChild(ar); acts.appendChild(linkEl(e));
+      acts.appendChild(star); acts.appendChild(ar);
+      // LAN cards: no "Link: unknown" status; the LAN badge already says what is needed.
+      if (!e.lan) acts.appendChild(linkEl(e));
+      if (e.lan && !lanHref) { var su = el('button', 'xbtn', 'Set up'); su.addEventListener('click', openPanel); acts.appendChild(su); }
       li.appendChild(acts);
       if (e.versions.length) {
         var d = el('details', 'xold'); d.appendChild(el('summary', null, 'Older versions (' + e.versions.length + ')'));
@@ -159,7 +215,7 @@
     }
     function checkAll(rows) {
       rows.forEach(function (r) {
-        if (links[r.e.id]) return;
+        if (links[r.e.id] || r.e.lan) return; // LAN http pages cannot be probed from this https page
         links[r.e.id] = 'checking';
         checkLink(r.e.url, root.fetch.bind(root), 8000, function () { return navigator.onLine !== false; }).then(function (v) {
           links[r.e.id] = v;
@@ -170,6 +226,8 @@
     }
     function render() {
       list.textContent = ''; empty.hidden = true;
+      panel.hidden = !(lanTouched || entries.some(function (e) { return e.lan; }));
+      panelCur.textContent = lan ? lan.host : 'Not set'; panelCur.className = lan ? '' : 'unk';
       arch.setAttribute('aria-checked', st.showArchived ? 'true' : 'false');
       chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === filter ? 'true' : 'false'); });
       if (loadFailed) { showEmpty('Could not load the experiment list', 'Check your connection and reopen Sandbox.'); return; }
@@ -192,5 +250,5 @@
       })
       .catch(function () { loadFailed = true; render(); });
   }
-  return { boot: boot, parseDate: parseDate, fmtDay: fmtDay, effective: effective, visibleList: visibleList, emptyState: emptyState, cleanState: cleanState, checkLink: checkLink, KEY: KEY };
+  return { boot: boot, parseDate: parseDate, fmtDay: fmtDay, effective: effective, visibleList: visibleList, emptyState: emptyState, cleanState: cleanState, checkLink: checkLink, KEY: KEY, LAN_KEY: LAN_KEY };
 });

@@ -2,16 +2,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { SAVE_KEYS, RULES, scanText, check } from './check-experiment.mjs';
 const require = createRequire(import.meta.url);
 const P = (f) => new URL('../public/' + f, import.meta.url);
-const G = require(P('guard.js').pathname), S = require(P('sandbox.js').pathname);
+const G = require(fileURLToPath(P('guard.js'))), S = require(fileURLToPath(P('sandbox.js')));
 const cfg = (() => { const w = {}; new Function('window', readFileSync(P('config.js'), 'utf8'))(w); return w.CCG_LAUNCHER; })();
 const SELF = 'https://ccg-launcher-janov.pages.dev';
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('ok', name); };
 
-ok('manifest is valid JSON and starts empty', () => {
-  assert.deepEqual(JSON.parse(readFileSync(P('data/experiments.json'), 'utf8')), { schema: 1, experiments: [] });
+ok('manifest preserves RAGDOLL and includes approved LAN experiments', () => {
+  const manifest = JSON.parse(readFileSync(P('data/experiments.json'), 'utf8'));
+  assert.equal(manifest.schema, 1);
+  assert.deepEqual(manifest.experiments.map(e => e.id), ['ragdoll', 'shoreline-pond3b', 'fence-builder-v006']);
 });
 ok('empty manifest -> no entries, clean empty state', () => {
   const m = G.normalizeManifest({ schema: 1, experiments: [] }, cfg, SELF);
