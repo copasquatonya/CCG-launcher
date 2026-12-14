@@ -22,7 +22,7 @@ const P192 = ['192', '168', '0', '10'].join('.'); // the 192/168 private block, 
 const WANT = {
   'shoreline-pond3b': { name: 'Shoreline pond3b', build: '12/7z4-iso3-pond3b', sha: 'ad32023050db7a7fb029b780679448e3fd285c7b98339d97b122eebd3855bf9e',
     port: 8085, path: '/ccg-friend-v1/?test=par4-v1&studio=1&oregon9=1#h=1' },
-  'fence-builder-v006': { name: 'FenceBuilder', build: 'v007 (version)', sha: '744959860721f239e20c605c675ceb9877f7ada4c487e8ea8fc553d02b7a2f46', port: 8083, path: '/v007/' }
+  'fence-builder-v006': { name: 'FenceBuilder', build: 'Local catalog', sha: null, port: 8083, path: '/_catalog/' }
 };
 const link = (w, h) => 'http://' + h + ':' + w.port + w.path;
 
@@ -41,7 +41,7 @@ ok(m.ok && m.skipped === 0 && m.entries.length === 3, 'guard accepts RAGDOLL + b
 for (const [id, w] of Object.entries(WANT)) {
   const e = m.entries.find((x) => x.id === id);
   ok(e && e.lan === true && e.name === w.name && e.build_id === w.build && e.localPort === w.port && e.path === w.path && e.url === '', id + ' fields');
-  ok(e.description.includes('SHA-256 ' + w.sha), id + ' checksum text');
+  ok(w.sha ? e.description.includes('SHA-256 ' + w.sha) : e.description.includes('Automatically delivered builds'), id + ' build or catalog text');
   ok(/LAN only, plain HTTP\. Saves are not certified on iPhone\./.test(e.description), id + ' LAN/HTTP/saves note');
   ok(G.resolveTarget('?exp=' + id, cfg, manifest, SELF).ok === false, id + ' is refused by the play iframe shell');
   ok(G.lanLink(e, H) === link(w, H), id + ' lanLink with saved host');
@@ -84,11 +84,15 @@ function commonCard(c, w, id, configured) {
   ok(body.children[0].class === 'head' && body.children[0].children[0].tag === 'h2' && body.children[0].children[0].text === w.name, id + ' name first');
   ok(body.children[1].class === 'head' && body.children[1].children[0].class === 'pill s-untested' && body.children[1].children[0].text === 'LAN \u2014 Home Wi-Fi required', id + ' badge second');
   const dl = body.children[2]; ok(dl.class === 'meta' && dl.children[0].children[0].text === 'Build ID' && dl.children[0].children[1].text === w.build, id + ' build ID third');
-  const desc = body.children[3]; ok(desc.class === 'xdesc' && desc.text.includes(w.sha), id + ' checksum in small secondary text (xdesc)');
+  const desc = body.children[3]; ok(desc.class === 'xdesc' && desc.text.includes(w.sha || 'Automatically delivered builds'), id + ' build or catalog description in secondary text');
   ok(find(c, 'xold').length === (id === 'fence-builder-v006' ? 1 : 0), id + ' expected version history');
   if (id === 'fence-builder-v006') {
-    const older = find(c, 'xold')[0].children[1].children[0].children[0];
-    ok(configured ? older.props.href === 'http://' + H + ':8083/v006/' : !older.props.href && older.props['attr:aria-disabled'] === 'true', 'v006 remains a direct device-local link only when configured');
+    const versions = find(c, 'xold')[0].children[1].children;
+    ok(versions.length === 2, 'both fallback versions retained');
+    versions.forEach((v, i) => {
+      const older = v.children[0], version = ['v007', 'v006'][i];
+      ok(configured ? older.props.href === 'http://' + H + ':8083/' + version + '/' : !older.props.href && older.props['attr:aria-disabled'] === 'true', version + ' remains a direct device-local link only when configured');
+    });
   }
   const acts = find(c, 'xacts')[0];
   ok(acts && !find(acts, 'xlink').length && !text(acts).includes('Link:'), id + ' has no Link status');

@@ -28,10 +28,10 @@
   "category": "building",
   "lan": true,
   "localPort": 8083,
-  "path": "/v007/",
-  "build_id": "v007 (version)",
+  "path": "/_catalog/",
+  "build_id": "Local catalog",
   "updated": "2026-12-13",
-  "description": "SHA-256 744959860721f239e20c605c675ceb9877f7ada4c487e8ea8fc553d02b7a2f46. LAN only, plain HTTP. Saves are not certified on iPhone.",
-  "versions": [{ "id": "v006", "lan": true, "localPort": 8083, "path": "/v006/", "build_id": "v006", "date": "2026-12-12" }]
+  "description": "Automatically delivered builds. Choose a build in the local catalog. LAN only, plain HTTP. Saves are not certified on iPhone.",
+  "versions": [{ "id": "v007", "lan": true, "localPort": 8083, "path": "/v007/", "build_id": "v007", "date": "2026-12-13" }, { "id": "v006", "lan": true, "localPort": 8083, "path": "/v006/", "build_id": "v006", "date": "2026-12-12" }]
  }
 ]}
