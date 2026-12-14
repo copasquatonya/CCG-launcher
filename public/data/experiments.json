@@ -24,13 +24,14 @@
  },
  {
   "id": "fence-builder-v006",
-  "name": "Fence Builder v006",
+  "name": "FenceBuilder",
   "category": "building",
   "lan": true,
   "localPort": 8083,
-  "path": "/v006/",
-  "build_id": "v006 (version)",
-  "updated": "2026-12-12",
-  "description": "SHA-256 7290ad66c7160f4ce94377bd01f729a83e82448ed8f71655e2f7459631a95c8f. LAN only, plain HTTP. Saves are not certified on iPhone."
+  "path": "/v007/",
+  "build_id": "v007 (version)",
+  "updated": "2026-12-13",
+  "description": "SHA-256 744959860721f239e20c605c675ceb9877f7ada4c487e8ea8fc553d02b7a2f46. LAN only, plain HTTP. Saves are not certified on iPhone.",
+  "versions": [{ "id": "v006", "lan": true, "localPort": 8083, "path": "/v006/", "build_id": "v006", "date": "2026-12-12" }]
  }
 ]}

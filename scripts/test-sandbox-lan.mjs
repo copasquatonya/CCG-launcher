@@ -22,7 +22,7 @@ const P192 = ['192', '168', '0', '10'].join('.'); // the 192/168 private block, 
 const WANT = {
   'shoreline-pond3b': { name: 'Shoreline pond3b', build: '12/7z4-iso3-pond3b', sha: 'ad32023050db7a7fb029b780679448e3fd285c7b98339d97b122eebd3855bf9e',
     port: 8085, path: '/ccg-friend-v1/?test=par4-v1&studio=1&oregon9=1#h=1' },
-  'fence-builder-v006': { name: 'Fence Builder v006', build: 'v006 (version)', sha: '7290ad66c7160f4ce94377bd01f729a83e82448ed8f71655e2f7459631a95c8f', port: 8083, path: '/v006/' }
+  'fence-builder-v006': { name: 'FenceBuilder', build: 'v007 (version)', sha: '744959860721f239e20c605c675ceb9877f7ada4c487e8ea8fc553d02b7a2f46', port: 8083, path: '/v007/' }
 };
 const link = (w, h) => 'http://' + h + ':' + w.port + w.path;
 
@@ -85,7 +85,11 @@ function commonCard(c, w, id, configured) {
   ok(body.children[1].class === 'head' && body.children[1].children[0].class === 'pill s-untested' && body.children[1].children[0].text === 'LAN \u2014 Home Wi-Fi required', id + ' badge second');
   const dl = body.children[2]; ok(dl.class === 'meta' && dl.children[0].children[0].text === 'Build ID' && dl.children[0].children[1].text === w.build, id + ' build ID third');
   const desc = body.children[3]; ok(desc.class === 'xdesc' && desc.text.includes(w.sha), id + ' checksum in small secondary text (xdesc)');
-  ok(!find(c, 'xold').length, id + ' no older-versions block');
+  ok(find(c, 'xold').length === (id === 'fence-builder-v006' ? 1 : 0), id + ' expected version history');
+  if (id === 'fence-builder-v006') {
+    const older = find(c, 'xold')[0].children[1].children[0].children[0];
+    ok(configured ? older.props.href === 'http://' + H + ':8083/v006/' : !older.props.href && older.props['attr:aria-disabled'] === 'true', 'v006 remains a direct device-local link only when configured');
+  }
   const acts = find(c, 'xacts')[0];
   ok(acts && !find(acts, 'xlink').length && !text(acts).includes('Link:'), id + ' has no Link status');
   ok(acts.children[0].tag === 'button' && acts.children[1].tag === 'button' && acts.children.length === (configured ? 2 : 3), id + ' keeps Star and Archive' + (configured ? '' : ' + Set up'));
@@ -111,7 +115,7 @@ ok(find(rag0, 'xhit')[0].props.href === 'play?exp=ragdoll' && find(rag0, 'xsub')
 ok(find(find(rag0, 'xacts')[0], 'xlink').length === 1 && text(find(rag0, 'xacts')[0]).includes('Link:'), 'RAGDOLL keeps its Link status');
 // Set up button opens the panel
 out0.panel.open = false;
-const su = out0.list.children.find((li) => text(JSON.parse(JSON.stringify(li))).includes('Fence Builder v006'));
+const su = out0.list.children.find((li) => text(JSON.parse(JSON.stringify(li))).includes('FenceBuilder'));
 const suBtn = su.children.find((x) => x.className === 'xacts').children[2];
 out0.fire(suBtn, 'click'); ok(out0.panel.open === true && out0.panel.hidden === false, 'Set up button opens the settings panel');
 

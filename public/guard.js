@@ -95,10 +95,15 @@
     return { ok: true, origin: o };
   }
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
-  function normalizeVersions(list, cfg, selfOrigin) {
+  function normalizeVersions(list, cfg, selfOrigin, lan) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (v) {
       if (!v || typeof v !== 'object' || !ID_RE.test(str(v.id, 64))) return;
+      if (lan) {
+        if (v.lan !== true || !lanPort(v.localPort) || !lanPath(v.path)) return;
+        out.push({ id: v.id, lan: true, localPort: lanPort(v.localPort), path: v.path, build_id: str(v.build_id, 64), date: str(v.date, 32) });
+        return;
+      }
       if (!checkExperimentUrl(v.url, cfg, selfOrigin).ok) return;
       out.push({ id: v.id, url: v.url, build_id: str(v.build_id, 64), date: str(v.date, 32) });
     });
@@ -123,7 +128,7 @@
       url: lan ? '' : e.url, build_id: str(e.build_id, 64), updated: str(e.updated, 32),
       gameplay: GAMEPLAY.indexOf(gp) >= 0 ? gp : 'untested',
       starred: e.starred === true, archived: e.archived === true,
-      versions: lan ? [] : normalizeVersions(e.versions, cfg, selfOrigin)
+      versions: normalizeVersions(e.versions, cfg, selfOrigin, lan)
     };
     if (lan) { out.lan = true; out.localPort = lanPort(e.localPort); out.path = e.path; }
     return out;

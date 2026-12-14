@@ -204,9 +204,12 @@
         var d = el('details', 'xold'); d.appendChild(el('summary', null, 'Older versions (' + e.versions.length + ')'));
         var ul = el('ul');
         e.versions.forEach(function (v) {
-          var vl = el('li'), va = el('a'); va.href = 'play?exp=' + encodeURIComponent(e.id) + '&v=' + encodeURIComponent(v.id);
+          var vl = el('li'), va = el('a');
+          var versionHref = e.lan ? G.lanLink(v, lan && lan.host) : 'play?exp=' + encodeURIComponent(e.id) + '&v=' + encodeURIComponent(v.id);
+          if (versionHref) { va.href = versionHref; if (e.lan) { va.target = '_blank'; va.rel = 'noopener noreferrer'; } }
+          else va.setAttribute('aria-disabled', 'true');
           va.appendChild(el('span', null, v.build_id || v.id)); va.appendChild(el('span', null, fmtDay(v.date)));
-          va.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
+          if (versionHref) va.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
           vl.appendChild(va); ul.appendChild(vl);
         });
         d.appendChild(ul); li.appendChild(d);
