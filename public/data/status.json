@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "last_checked": "2026-12-15T11:41:38.572Z",
+  "last_checked": "2026-12-16T05:16:18.067Z",
   "envs": {
     "dev": {
       "build": null,
@@ -17,12 +17,18 @@
       }
     },
     "qa": {
-      "build": "12/6u",
-      "label_time": "owner workflow",
-      "label_raw": "12/6u · owner workflow",
-      "first_seen": "2026-12-07T16:26:46.386Z",
-      "error": null,
-      "source_url": "https://ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
+      "build": null,
+      "label_time": null,
+      "label_raw": null,
+      "first_seen": null,
+      "error": "build label not found in https://ccg-studio-janov.pages.dev/ccg-friend-v1/game.js",
+      "source_url": "https://ccg-studio-janov.pages.dev/ccg-friend-v1/game.js",
+      "last_ok": {
+        "build": "12/6u",
+        "label_time": "owner workflow",
+        "fingerprint": null,
+        "first_seen": "2026-12-07T16:26:46.386Z"
+      }
     },
     "asset_lab": {
       "build": null,
