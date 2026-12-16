@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "last_checked": "2026-12-14T00:13:42.180Z",
+  "envs": {
+    "dev": {
+      "build": null,
+      "label_time": null,
+      "label_raw": null,
+      "first_seen": null,
+      "error": "build label not found in https://stage.ccg-studio-janov.pages.dev/ccg-friend-v1/game.js",
+      "source_url": "https://stage.ccg-studio-janov.pages.dev/ccg-friend-v1/game.js",
+      "last_ok": {
+        "build": "12/7n",
+        "label_time": "owner workflow",
+        "fingerprint": null,
+        "first_seen": "2026-12-08T05:24:47.109Z"
+      }
+    },
+    "qa": {
+      "build": "12/6u",
+      "label_time": "owner workflow",
+      "label_raw": "12/6u · owner workflow",
+      "first_seen": "2026-12-07T16:26:46.386Z",
+      "error": null,
+      "source_url": "https://ccg-studio-janov.pages.dev/ccg-friend-v1/game.js"
+    },
+    "asset_lab": {
+      "build": null,
+      "label_time": null,
+      "label_raw": null,
+      "fingerprint": "f476a964c8f81ec1",
+      "first_seen": "2026-12-09T15:36:53.629Z",
+      "error": null,
+      "source_url": "https://ccg-lookdev-janov-8646934a.surge.sh/ccg-lookdev/stage/"
+    }
+  }
+}
