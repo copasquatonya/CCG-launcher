@@ -159,6 +159,7 @@
       // built from the host saved on this device. Not set up = no link.
       var lanHref = e.lan ? G.lanLink(e, lan && lan.host) : null;
       if (e.lan) { if (lanHref) { a.href = lanHref; a.target = '_blank'; a.rel = 'noopener noreferrer'; } else a.setAttribute('aria-disabled', 'true'); }
+      else if (e.fencePreview) { a.href = e.url; a.referrerPolicy = 'no-referrer'; }
       else a.href = 'play?exp=' + encodeURIComponent(e.id);
       if (!e.lan || lanHref) a.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
       var art;
@@ -197,16 +198,16 @@
       ar.addEventListener('click', function () { st.archived[e.id] = !r.x.archived; save(); render(); });
       acts.appendChild(star); acts.appendChild(ar);
       // LAN cards: no "Link: unknown" status; the LAN badge already says what is needed.
-      if (!e.lan) acts.appendChild(linkEl(e));
-      if (e.lan && !lanHref) { var su = el('button', 'xbtn', 'Set up'); su.addEventListener('click', openPanel); acts.appendChild(su); }
+      if (!e.lan && !e.fencePreview) acts.appendChild(linkEl(e));
+      if ((e.lan && !lanHref) || (e.fencePreview && !lan)) { var su = el('button', 'xbtn', 'Set up'); su.addEventListener('click', openPanel); acts.appendChild(su); }
       li.appendChild(acts);
       if (e.versions.length) {
         var d = el('details', 'xold'); d.appendChild(el('summary', null, 'Older versions (' + e.versions.length + ')'));
         var ul = el('ul');
         e.versions.forEach(function (v) {
           var vl = el('li'), va = el('a');
-          var versionHref = e.lan ? G.lanLink(v, lan && lan.host) : 'play?exp=' + encodeURIComponent(e.id) + '&v=' + encodeURIComponent(v.id);
-          if (versionHref) { va.href = versionHref; if (e.lan) { va.target = '_blank'; va.rel = 'noopener noreferrer'; } }
+          var versionHref = (e.lan || e.fencePreview) ? G.lanLink(v, lan && lan.host) : 'play?exp=' + encodeURIComponent(e.id) + '&v=' + encodeURIComponent(v.id);
+          if (versionHref) { va.href = versionHref; if (e.lan || e.fencePreview) { va.target = '_blank'; va.rel = 'noopener noreferrer'; } }
           else va.setAttribute('aria-disabled', 'true');
           va.appendChild(el('span', null, v.build_id || v.id)); va.appendChild(el('span', null, fmtDay(v.date)));
           if (versionHref) va.addEventListener('click', function () { st.played[e.id] = Date.now(); save(); });
@@ -218,7 +219,7 @@
     }
     function checkAll(rows) {
       rows.forEach(function (r) {
-        if (links[r.e.id] || r.e.lan) return; // LAN http pages cannot be probed from this https page
+        if (links[r.e.id] || r.e.lan || r.e.fencePreview) return; // LAN http pages cannot be probed from this https page
         links[r.e.id] = 'checking';
         checkLink(r.e.url, root.fetch.bind(root), 8000, function () { return navigator.onLine !== false; }).then(function (v) {
           links[r.e.id] = v;
@@ -229,7 +230,7 @@
     }
     function render() {
       list.textContent = ''; empty.hidden = true;
-      panel.hidden = !(lanTouched || entries.some(function (e) { return e.lan; }));
+      panel.hidden = !(lanTouched || entries.some(function (e) { return e.lan || e.fencePreview; }));
       panelCur.textContent = lan ? lan.host : 'Not set'; panelCur.className = lan ? '' : 'unk';
       arch.setAttribute('aria-checked', st.showArchived ? 'true' : 'false');
       chips.forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.f === filter ? 'true' : 'false'); });

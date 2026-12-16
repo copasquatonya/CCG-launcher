@@ -116,6 +116,9 @@
     var id = str(e.id, 64), name = str(e.name, 80);
     if (!ID_RE.test(id) || !name) return null;
     var lan = e.lan === true;
+    var fencePreview = !lan && id === 'fence-builder-v006' &&
+      e.url === 'https://workshop-r06-fence-input.ccg-private-builds-janov.pages.dev/?test=par4-v1&tetherowFront9Test&studio=1&oregon9=1#h=1';
+    if (!lan && id === 'fence-builder-v006' && !fencePreview) return null;
     if (lan ? (!lanPort(e.localPort) || !lanPath(e.path)) : !checkExperimentUrl(e.url, cfg, selfOrigin).ok) return null;
     var cat = str(e.category, 16).toLowerCase();
     var st = (e.status && typeof e.status === 'object') ? e.status : {};
@@ -128,8 +131,9 @@
       url: lan ? '' : e.url, build_id: str(e.build_id, 64), updated: str(e.updated, 32),
       gameplay: GAMEPLAY.indexOf(gp) >= 0 ? gp : 'untested',
       starred: e.starred === true, archived: e.archived === true,
-      versions: normalizeVersions(e.versions, cfg, selfOrigin, lan)
+      versions: normalizeVersions(e.versions, cfg, selfOrigin, lan || fencePreview)
     };
+    if (fencePreview) out.fencePreview = true;
     if (lan) { out.lan = true; out.localPort = lanPort(e.localPort); out.path = e.path; }
     return out;
   }
@@ -161,6 +165,7 @@
     var hit = null;
     m.entries.forEach(function (e) { if (e.id === exp) hit = e; });
     if (!hit) return { ok: false, error: 'Unknown experiment.', back: 'sandbox' };
+    if (hit.fencePreview) return { ok: false, error: 'Open the protected FenceBuilder preview from its Sandbox card.', back: 'sandbox' };
     if (hit.lan) return { ok: false, error: 'LAN builds open directly from the Sandbox list.', back: 'sandbox' };
     var url = hit.url;
     if (ver !== null) {
