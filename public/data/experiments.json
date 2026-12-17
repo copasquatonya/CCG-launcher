@@ -26,11 +26,12 @@
   "id": "fence-builder-v006",
   "name": "FenceBuilder",
   "category": "building",
-  "url": "https://workshop-r06-fence-input.ccg-private-builds-janov.pages.dev/?test=par4-v1&tetherowFront9Test&studio=1&oregon9=1#h=1",
-  "build_id": "R6 ddec077f",
-  "updated": "2026-12-16",
-  "description": "Owner-only preview. If the scene does not open, return to this card and try again. Older versions require home Wi-Fi.",
-  "status": {"gameplay": "testing"},
-  "versions": [{ "id": "local-catalog", "lan": true, "localPort": 8083, "path": "/_catalog/", "build_id": "Local catalog", "date": "2026-12-13" }, { "id": "v007", "lan": true, "localPort": 8083, "path": "/v007/", "build_id": "v007", "date": "2026-12-13" }, { "id": "v006", "lan": true, "localPort": 8083, "path": "/v006/", "build_id": "v006", "date": "2026-12-12" }]
+  "lan": true,
+  "localPort": 8083,
+  "path": "/_catalog/",
+  "build_id": "Local catalog",
+  "updated": "2026-12-13",
+  "description": "Automatically delivered builds. Choose a build in the local catalog. LAN only, plain HTTP. Saves are not certified on iPhone.",
+  "versions": [{ "id": "v007", "lan": true, "localPort": 8083, "path": "/v007/", "build_id": "v007", "date": "2026-12-13" }, { "id": "v006", "lan": true, "localPort": 8083, "path": "/v006/", "build_id": "v006", "date": "2026-12-12" }]
  }
 ]}
